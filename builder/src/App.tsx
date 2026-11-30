@@ -291,7 +291,7 @@ export default function App() {
   return (
     <div className="app">
       <header>
-        <div className="brand">⌚ RunFace builder</div>
+        <div className="brand">⌚ Forerunner Designer</div>
         <input className="name" value={design.name} onChange={(e) => setDesign((d) => ({ ...d, name: e.target.value }), true)} />
         <label>
           Layout{' '}

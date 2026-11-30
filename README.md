@@ -1,6 +1,6 @@
-# RunFace: custom watch face for the Garmin Forerunner 570
+# Garmin Forerunner Designer
 
-A starter Connect IQ watch face. It shows the time, the date, a battery ring, your heart rate and your step count. In always-on mode it draws a dim clock and moves it slightly each minute, which protects the AMOLED screen from burn-in.
+Design custom Connect IQ watch faces for the Garmin Forerunner 570 with a drag-and-drop builder. The repo also includes **RunFace**, a ready-to-build starter face. It shows the time, the date, a battery ring, your heart rate and your step count. In always-on mode it draws a dim clock and moves it slightly each minute, which protects the AMOLED screen from burn-in.
 
 ## Drag-and-drop builder
 

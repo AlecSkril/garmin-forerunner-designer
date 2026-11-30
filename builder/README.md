@@ -1,4 +1,4 @@
-# RunFace builder
+# Garmin Forerunner Designer: builder app
 
 Drag-and-drop designer for the Forerunner 570 watch face. See the main [README](../README.md#drag-and-drop-builder).
 
