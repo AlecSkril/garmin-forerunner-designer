@@ -170,7 +170,7 @@ export const Face = forwardRef<SVGSVGElement, Props>(function Face(
   )
   const selected = design.elements.find((e) => e.id === selectedId)
   return (
-    <svg ref={ref} viewBox={`0 0 ${SIZE} ${SIZE}`} className="face" onPointerDown={(e) => e.target === e.currentTarget && onBackgroundDown?.()}>
+    <svg ref={ref} viewBox={`0 0 ${SIZE} ${SIZE}`} className="block size-full touch-none select-none" onPointerDown={(e) => e.target === e.currentTarget && onBackgroundDown?.()}>
       <defs>
         <clipPath id="round">
           <circle cx={SIZE / 2} cy={SIZE / 2} r={SIZE / 2} />

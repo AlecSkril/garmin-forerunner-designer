@@ -1,5 +1,6 @@
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
 import { execFile, spawn } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
@@ -118,5 +119,6 @@ function connectIqApi(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), connectIqApi()],
+  plugins: [react(), tailwindcss(), connectIqApi()],
+  resolve: { alias: { '@': resolve(__dirname, './src') } },
 })
