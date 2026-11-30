@@ -497,8 +497,8 @@ export const GALLERY: GalleryFace[] = [
       design('Calm', [
         ...[0, 60, 120, 180, 240, 300].map((deg) => shape('circle', { ...polar(55, deg), w: 120, h: 120, stroke: 2, color: '#26a69a' })),
         t({ dataId: 'time', y: 195, font: 'NUMBER_MILD', aod: true }),
-        t({ dataId: 'stress', x: 140, y: 330, font: 'XTINY', color: AMBER, text: 'STRESS ', showUnit: false }),
-        t({ dataId: 'respiration', x: 250, y: 330, font: 'XTINY', color: '#4dd0e1', text: 'BREATH ', showUnit: false }),
+        t({ dataId: 'stress', x: 125, y: 330, font: 'XTINY', color: AMBER, text: 'STRESS ', showUnit: false }),
+        t({ dataId: 'respiration', x: 268, y: 330, font: 'XTINY', color: '#4dd0e1', text: 'BREATH ', showUnit: false }),
       ]),
   },
   {
