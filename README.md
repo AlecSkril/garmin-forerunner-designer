@@ -12,7 +12,7 @@ npm install
 npm run dev        # open the URL it prints
 ```
 
-- **Inspiration** (top bar) opens a gallery of 15 ready-made faces in six styles: Sleek, Data, Sport, Health, Analog and Outdoor. They're modelled on popular Forerunner 570 face styles, like big-digit minimal, data grids, activity rings, race predictors, Body Battery, chronographs and retro LCD. Pick one and edit it like any other design.
+- **Inspiration** (top bar) opens a gallery of 32 ready-made faces in seven styles: Sleek, Bold, Data, Sport, Health, Analog and Outdoor. They're modelled on popular Forerunner 570 and smartwatch face styles, like big-digit minimal, modular layouts, numeral dials, compass and night-vision faces, data grids, activity rings, race predictors, Body Battery, chronographs and retro LCD. Pick one and edit it like any other design.
 - The **Blocks** tab (left panel, and in Inspiration) holds ready-made groups, such as activity rings, a weather row, race predictions or an analog dial. Click one to add it to the current face.
 - Or pick a starting **Layout** (or Blank), then drag any of the 78 data fields or shapes onto the face. You can also double-click to add one in the centre.
 - Drag to move, use the arrow keys to nudge, and press ⌘Z to undo. Data with a ◔ badge can also be shown as a **ring** or **bar**.
