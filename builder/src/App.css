@@ -52,3 +52,10 @@ header { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; padd
 .file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 .perm { color: var(--muted); }
 .code { max-height: 360px; overflow: auto; font-size: 11px; background: #0b0c0e; padding: 8px; border-radius: 6px; border: 1px solid var(--line); }
+.timebar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.timebar input[type=range] { width: 260px; accent-color: var(--accent); }
+.time-label { font-variant-numeric: tabular-nums; font-weight: 600; min-width: 64px; }
+.win-badge { margin-left: 6px; font-size: 10px; padding: 1px 5px; border-radius: 4px; background: #2b3a4d; color: #9fc8ff; }
+.timebar .seg.small { margin: 0; }
+.seg.wrap { flex-wrap: wrap; }
+input[type=time] { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 3px 5px; width: 92px; }

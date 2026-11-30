@@ -21,7 +21,7 @@ const everything: Design = {
   background: '#000000',
   aodColor: '#808080',
   elements: [
-    ...DATA_BANK.map((d, i) => ({ ...makeElement('text', 50 + (i % 6) * 55, 40 + Math.floor(i / 6) * 22, d.id), aod: i === 0 }) as El),
+    ...DATA_BANK.map((d, i) => ({ ...makeElement('text', 50 + (i % 6) * 55, 40 + Math.floor(i / 6) * 22, d.id), aod: i < 2, window: i % 3 === 0 ? { from: 1320, until: 300 } : null }) as El),
     ...DATA_BANK.filter((d) => d.progress).map((d) => makeElement('arc', 195, 195, d.id)),
     ...DATA_BANK.filter((d) => d.progress).map((d) => makeElement('bar', 195, 300, d.id)),
     ...(['circle', 'rect', 'line', 'hands', 'ticks'] as const).map((t) => ({ ...makeElement(t), aod: true })),

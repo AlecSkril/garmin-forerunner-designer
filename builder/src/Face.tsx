@@ -2,13 +2,29 @@
 
 import { forwardRef } from 'react'
 import { DATA_BY_ID } from './dataBank'
-import { FONT_BY_ID, SIZE, type Design, type El, type TextEl } from './model'
+import { FONT_BY_ID, inWindow, SIZE, type Design, type El, type TextEl } from './model'
 
-export const sampleText = (el: TextEl) => {
+// Time-based fields follow the preview time; everything else uses its sample.
+function timeSample(id: string, minute: number): string | null {
+  const h24 = Math.floor(minute / 60)
+  const h12 = h24 % 12 || 12
+  const mm = String(minute % 60).padStart(2, '0')
+  switch (id) {
+    case 'time': return `${h12}:${mm}`
+    case 'hour': return String(h12)
+    case 'hour2': return String(h12).padStart(2, '0')
+    case 'minute': return mm
+    case 'ampm': return h24 < 12 ? 'AM' : 'PM'
+    default: return null
+  }
+}
+
+export const sampleText = (el: TextEl, minute = 608) => {
   if (!el.dataId) return el.text
   const item = DATA_BY_ID[el.dataId]
   if (!item) return el.text + '??' + el.suffix
-  return el.text + item.sample + (el.showUnit && item.unit ? item.unit : '') + el.suffix
+  const value = timeSample(el.dataId, minute) ?? item.sample
+  return el.text + value + (el.showUnit && item.unit ? item.unit : '') + el.suffix
 }
 
 const sampleProgress = (dataId: string | null) => (dataId ? DATA_BY_ID[dataId]?.sampleProgress ?? 0 : 1)
@@ -28,9 +44,8 @@ function arcPath(cx: number, cy: number, r: number, start: number, sweep: number
   return `M ${x1} ${y1} A ${r} ${r} 0 ${sweep > 180 ? 1 : 0} 1 ${x2} ${y2}`
 }
 
-const TIME = { h: 10, m: 8, s: 42 }
-
-function Element({ el, low, aodColor }: { el: El; low: boolean; aodColor: string }) {
+function Element({ el, low, aodColor, minute }: { el: El; low: boolean; aodColor: string; minute: number }) {
+  const TIME = { h: Math.floor(minute / 60), m: minute % 60, s: 42 }
   const c = (col: string) => (low ? aodColor : col)
   switch (el.type) {
     case 'text': {
@@ -47,7 +62,7 @@ function Element({ el, low, aodColor }: { el: El; low: boolean; aodColor: string
           fontFamily={font.numeric ? "'Roboto Condensed', 'Arial Narrow', sans-serif" : "'Roboto', 'Helvetica Neue', sans-serif"}
           fontWeight={font.numeric ? 500 : 600}
         >
-          {sampleText(el)}
+          {sampleText(el, minute)}
         </text>
       )
     }
@@ -139,16 +154,20 @@ interface Props {
   low: boolean
   selectedId: string | null
   guides: 'none' | 'grid' | 'rings'
+  minute: number // preview time of day, minutes after midnight
   onPointerDownEl?: (e: React.PointerEvent, el: El) => void
   onBackgroundDown?: () => void
 }
 
 export const Face = forwardRef<SVGSVGElement, Props>(function Face(
-  { design, low, selectedId, guides, onPointerDownEl, onBackgroundDown },
+  { design, low, selectedId, guides, minute, onPointerDownEl, onBackgroundDown },
   ref,
 ) {
   const shift = low ? 6 : 0 // show a sample burn-in shift in always-on preview
-  const els = low ? design.elements.filter((e) => e.aod) : design.elements
+  // Hide elements outside their time window, but keep the selected one as a ghost so it can still be edited.
+  const els = (low ? design.elements.filter((e) => e.aod) : design.elements).filter(
+    (e) => inWindow(e.window, minute) || (!low && e.id === selectedId),
+  )
   const selected = design.elements.find((e) => e.id === selectedId)
   return (
     <svg ref={ref} viewBox={`0 0 ${SIZE} ${SIZE}`} className="face" onPointerDown={(e) => e.target === e.currentTarget && onBackgroundDown?.()}>
@@ -184,9 +203,10 @@ export const Face = forwardRef<SVGSVGElement, Props>(function Face(
               key={el.id}
               data-id={el.id}
               style={{ cursor: onPointerDownEl ? 'move' : undefined }}
+              opacity={inWindow(el.window, minute) ? 1 : 0.3}
               onPointerDown={onPointerDownEl ? (e) => onPointerDownEl(e, el) : undefined}
             >
-              <Element el={el} low={low} aodColor={design.aodColor} />
+              <Element el={el} low={low} aodColor={design.aodColor} minute={minute} />
             </g>
           ))}
         </g>

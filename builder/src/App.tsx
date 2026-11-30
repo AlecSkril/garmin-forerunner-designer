@@ -3,7 +3,7 @@ import { CATEGORIES, DATA_BANK, DATA_BY_ID } from './dataBank'
 import { generateView, requiredPermissions } from './codegen'
 import { Face } from './Face'
 import { Inspector } from './Inspector'
-import { makeElement, PRESETS, SIZE, uid, type Design, type El, type ElType } from './model'
+import { fmtMinute, inWindow, makeElement, PRESETS, SIZE, uid, WINDOW_PRESETS, type Design, type El, type ElType } from './model'
 import './App.css'
 
 const STORAGE_KEY = 'runface-design-v1'
@@ -70,6 +70,8 @@ export default function App() {
   const [log, setLog] = useState('')
   const [busy, setBusy] = useState(false)
   const [lit, setLit] = useState<number | null>(null)
+  const nowMinute = () => new Date().getHours() * 60 + new Date().getMinutes()
+  const [minute, setMinute] = useState(nowMinute)
   const svgRef = useRef<SVGSVGElement>(null)
   const aodRef = useRef<SVGSVGElement>(null)
   const drag = useRef<{ id: string; dx: number; dy: number; moved: boolean } | null>(null)
@@ -95,7 +97,7 @@ export default function App() {
       if (aodRef.current) litPercent(aodRef.current).then(setLit).catch(() => setLit(null))
     }, 250)
     return () => clearTimeout(t)
-  }, [design])
+  }, [design, minute])
 
   const undo = useCallback(
     () =>
@@ -414,16 +416,29 @@ export default function App() {
             low={low}
             selectedId={selectedId}
             guides={low ? 'none' : guides}
+            minute={minute}
             onPointerDownEl={low ? undefined : onPointerDownEl}
             onBackgroundDown={() => setSelectedId(null)}
           />
         </div>
         <div className="hidden-aod" aria-hidden>
-          <Face ref={aodRef} design={design} low selectedId={null} guides="none" />
+          <Face ref={aodRef} design={design} low selectedId={null} guides="none" minute={minute} />
+        </div>
+        <div className="timebar">
+          <span className="time-label" title="Preview time of day">🕒 {fmtMinute(minute)}</span>
+          <input type="range" min={0} max={1439} step={15} value={minute} onChange={(e) => setMinute(Number(e.target.value))} />
+          <div className="seg small">
+            {WINDOW_PRESETS.map((p) => (
+              <button key={p.label} className={inWindow(p.window, minute) ? 'on' : ''} onClick={() => setMinute(p.window.from + 60)}>
+                {p.label}
+              </button>
+            ))}
+            <button onClick={() => setMinute(nowMinute())}>Now</button>
+          </div>
         </div>
         <div className="stage-info">
           {low ? 'Always-on preview (shows a sample burn-in shift)' : 'Drag (or double-click) data and shapes onto the face. Drag to move, arrows to nudge. Hold ⌥ to skip snapping.'}
-          {lit !== null && <span className={lit > 10 ? 'bad' : 'good'}> · AOD pixels lit: {lit.toFixed(1)}%</span>}
+          {lit !== null && <span className={lit > 10 ? 'bad' : 'good'}> · AOD pixels lit at {fmtMinute(minute)}: {lit.toFixed(1)}%</span>}
         </div>
         {warnings.length > 0 && (
           <ul className="warnings">
@@ -451,10 +466,11 @@ export default function App() {
           <ul className="layers">
             {[...design.elements].reverse().map((el) => (
               <li key={el.id} className={el.id === selectedId ? 'sel' : ''} onClick={() => setSelectedId(el.id)}>
-                <span>
+                <span style={{ opacity: inWindow(el.window, minute) ? 1 : 0.45 }}>
                   {el.aod ? '◐ ' : ''}
                   {el.type === 'text' ? (el.dataId ? DATA_BY_ID[el.dataId]?.label : `“${el.text}”`) : el.type}
                   {el.type !== 'text' && 'dataId' in el && el.dataId ? ` · ${DATA_BY_ID[el.dataId]?.label}` : ''}
+                  {el.window && <span className="win-badge">{fmtMinute(el.window.from)}–{fmtMinute(el.window.until)}</span>}
                 </span>
                 <span className="layer-btns">
                   <button onClick={(e) => (e.stopPropagation(), moveLayer(el.id, 1))} title="Bring forward">
@@ -480,6 +496,7 @@ export default function App() {
             onReplace={(el) => replaceEl(selected.id, el)}
             onDuplicate={() => duplicate(selected.id)}
             onDelete={() => removeEl(selected.id)}
+            onShowAt={setMinute}
           />
         )}
 

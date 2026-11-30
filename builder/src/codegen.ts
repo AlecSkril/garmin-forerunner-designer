@@ -2,7 +2,7 @@
 // manifest permissions it needs.
 
 import { DATA_BY_ID } from './dataBank'
-import { SIZE, type Design, type El } from './model'
+import { fmtMinute, SIZE, type Design, type El } from './model'
 
 const f = (v: number) => (v / SIZE).toFixed(4)
 const X = (v: number, off: boolean) => `w * ${f(v)}${off ? ' + ox' : ''}`
@@ -28,6 +28,18 @@ const COMP_HELPER = `    private function _comp(type) {
         } catch (e) {
             return null;
         }
+    }
+
+`
+
+const WINDOW_HELPERS = `    private function _minuteOfDay() as Number {
+        var c = System.getClockTime();
+        return c.hour * 60 + c.min;
+    }
+
+    // True if minute-of-day t is in [from, until). Wraps past midnight when from > until.
+    private function _inWin(t as Number, from as Number, until as Number) as Boolean {
+        return from <= until ? (t >= from && t < until) : (t >= from || t < until);
     }
 
 `
@@ -130,8 +142,21 @@ export function generateView(design: Design): string {
   for (const el of design.elements)
     if ((el.type === 'arc' || el.type === 'bar') && el.dataId && DATA_BY_ID[el.dataId]?.progress) progIds.add(el.dataId)
 
-  const normal = design.elements.map((el) => `// ${el.type}${'dataId' in el && el.dataId ? ` (${el.dataId})` : ''}\n` + elementCode(el, false).join('\n'))
-  const low = design.elements.filter((el) => el.aod).map((el) => elementCode(el, true).join('\n'))
+  // Elements with a time window are wrapped in an `if` on the minute of the day.
+  const scheduled = (el: El, code: string[]) =>
+    el.window
+      ? [`if (_inWin(now, ${el.window.from}, ${el.window.until})) { // ${fmtMinute(el.window.from)}-${fmtMinute(el.window.until)}`, ...code.flatMap((l) => l.split('\n')).map((l) => '    ' + l), '}']
+      : code
+  const nowLine = (els: El[]) => (els.some((e) => e.window) ? ['var now = _minuteOfDay();'] : [])
+  const lowEls = design.elements.filter((el) => el.aod)
+  const normal = [
+    ...nowLine(design.elements),
+    ...design.elements.map(
+      (el) => `// ${el.type}${'dataId' in el && el.dataId ? ` (${el.dataId})` : ''}\n` + scheduled(el, elementCode(el, false)).join('\n'),
+    ),
+  ]
+  const low = [...nowLine(lowEls), ...lowEls.map((el) => scheduled(el, elementCode(el, true)).join('\n'))]
+  const hasWindows = design.elements.some((e) => e.window)
 
   const dataFns = ids.map((id) => `    private function ${fnName(id)}() as String {\n${indent(DATA_BY_ID[id].body.split('\n'), 8)}\n    }`)
   const progFns = [...progIds].map((id) => `    private function ${progName(id)}() {\n${indent(DATA_BY_ID[id].progress!.split('\n'), 8)}\n    }`)
@@ -175,7 +200,7 @@ class RunFaceView extends WatchUi.WatchFace {
     // Always-on mode on AMOLED: only elements marked "always-on", one dim
     // colour, shifted a few pixels each minute to prevent burn-in.
     private function drawLowPower(dc as Dc, w as Float, h as Float) as Void {
-${low.length ? `        var m = System.getClockTime().min;
+${lowEls.length ? `        var m = System.getClockTime().min;
         var ox = ((m % 7) * 4 - 12).toFloat();
         var oy = ((m % 5) * 6 - 12).toFloat();
         var aod = ${hex(design.aodColor)};
@@ -183,7 +208,7 @@ ${indent(low, 8)}` : '        // (no elements marked always-on)'}
     }
 
     private function drawNormal(dc as Dc, w as Float, h as Float) as Void {
-${normal.length ? indent(normal, 8) : '        // (empty design)'}
+${design.elements.length ? indent(normal, 8) : '        // (empty design)'}
     }
 
     function onExitSleep() as Void {
@@ -229,7 +254,7 @@ ${[...dataFns, ...progFns].join('\n\n')}
         return (a * 100 / b).toNumber().toString();
     }
 
-${perms.includes('ComplicationSubscriber') ? COMP_HELPER : ''}    private function _metric() as Boolean {
+${perms.includes('ComplicationSubscriber') ? COMP_HELPER : ''}${hasWindows ? WINDOW_HELPERS : ''}    private function _metric() as Boolean {
         return System.getDeviceSettings().distanceUnits == System.UNIT_METRIC;
     }
 

@@ -1,5 +1,5 @@
 import { CATEGORIES, DATA_BANK, DATA_BY_ID } from './dataBank'
-import { FONTS, makeElement, type El, type FontId, type Justify } from './model'
+import { fmtMinute, FONTS, makeElement, WINDOW_PRESETS, type El, type FontId, type Justify, type TimeWindow } from './model'
 
 interface Props {
   el: El
@@ -7,6 +7,42 @@ interface Props {
   onReplace: (el: El) => void
   onDuplicate: () => void
   onDelete: () => void
+  onShowAt?: (minute: number) => void // move the preview clock so the element is visible
+}
+
+const toMinute = (v: string) => {
+  const [h, m] = v.split(':').map(Number)
+  return (h || 0) * 60 + (m || 0)
+}
+
+function Schedule({ value, onChange }: { value: TimeWindow | null | undefined; onChange: (w: TimeWindow | null) => void }) {
+  const same = (a: TimeWindow, b: TimeWindow) => a.from === b.from && a.until === b.until
+  const presetMatch = value ? WINDOW_PRESETS.find((p) => same(p.window, value)) : undefined
+  return (
+    <>
+      <div className="section-title">When to show</div>
+      <div className="seg small wrap">
+        <button className={!value ? 'on' : ''} onClick={() => onChange(null)}>
+          All day
+        </button>
+        {WINDOW_PRESETS.map((p) => (
+          <button key={p.label} className={presetMatch === p ? 'on' : ''} onClick={() => onChange(p.window)} title={`${fmtMinute(p.window.from)}–${fmtMinute(p.window.until)}`}>
+            {p.label}
+          </button>
+        ))}
+      </div>
+      {value && (
+        <div className="row">
+          From / until
+          <span>
+            <input type="time" value={fmtMinute(value.from)} onChange={(e) => onChange({ ...value, from: toMinute(e.target.value) })} />{' '}
+            <input type="time" value={fmtMinute(value.until)} onChange={(e) => onChange({ ...value, until: toMinute(e.target.value) })} />
+          </span>
+        </div>
+      )}
+      {value && value.from === value.until && <div className="hint">From and until are the same, so this never shows.</div>}
+    </>
+  )
 }
 
 function Num({ label, value, onChange, min, max, step = 1 }: { label: string; value: number; onChange: (v: number) => void; min?: number; max?: number; step?: number }) {
@@ -71,7 +107,7 @@ function DataSelect({ value, onChange, progressOnly, allowNone }: { value: strin
   )
 }
 
-export function Inspector({ el, onChange, onReplace, onDuplicate, onDelete }: Props) {
+export function Inspector({ el, onChange, onReplace, onDuplicate, onDelete, onShowAt }: Props) {
   const set = (patch: Partial<El>) => onChange(patch)
   const setM = (patch: Partial<El>) => onChange(patch, true) // merged into one undo step
   const dataId = 'dataId' in el ? el.dataId : null
@@ -81,7 +117,7 @@ export function Inspector({ el, onChange, onReplace, onDuplicate, onDelete }: Pr
   const showAs = (type: 'text' | 'arc' | 'bar') => {
     if (type === el.type) return
     const next = makeElement(type, el.x, el.y, dataId)
-    onReplace({ ...next, id: el.id, aod: el.aod, ...(type === 'arc' ? {} : { x: el.x, y: el.y }) } as El)
+    onReplace({ ...next, id: el.id, aod: el.aod, window: el.window, ...(type === 'arc' ? {} : { x: el.x, y: el.y }) } as El)
   }
 
   return (
@@ -222,6 +258,14 @@ export function Inspector({ el, onChange, onReplace, onDuplicate, onDelete }: Pr
           <Color label="Colour" value={el.color} onChange={(color) => setM({ color })} />
         </>
       )}
+
+      <Schedule
+        value={el.window}
+        onChange={(window) => {
+          set({ window })
+          if (window) onShowAt?.(window.from + Math.min(60, ((window.until - window.from + 1440) % 1440) / 2))
+        }}
+      />
 
       <label className="row">
         Show in always-on

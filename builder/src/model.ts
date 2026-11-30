@@ -24,9 +24,29 @@ export const FONT_BY_ID = Object.fromEntries(FONTS.map((f) => [f.id, f])) as Rec
 
 export type Justify = 'left' | 'center' | 'right'
 
+// A time-of-day window in minutes after midnight. If `from` > `until` the
+// window wraps past midnight (e.g. 22:00-05:00).
+export interface TimeWindow {
+  from: number
+  until: number
+}
+
+export const WINDOW_PRESETS: { label: string; window: TimeWindow }[] = [
+  { label: 'Morning', window: { from: 5 * 60, until: 10 * 60 } },
+  { label: 'Day', window: { from: 10 * 60, until: 18 * 60 } },
+  { label: 'Evening', window: { from: 18 * 60, until: 22 * 60 } },
+  { label: 'Night', window: { from: 22 * 60, until: 5 * 60 } },
+]
+
+export const inWindow = (w: TimeWindow | null | undefined, minute: number) =>
+  !w || (w.from <= w.until ? minute >= w.from && minute < w.until : minute >= w.from || minute < w.until)
+
+export const fmtMinute = (m: number) => `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
+
 interface Base {
   id: string
   aod: boolean // also drawn in always-on (low power) mode
+  window?: TimeWindow | null // only shown during this time of day
 }
 
 export interface TextEl extends Base {
@@ -222,6 +242,35 @@ export const PRESETS: Preset[] = [
         bar({ dataId: 'steps', x: 130, y: 285, w: 90, color: '#3aa0ff' }),
         bar({ dataId: 'battery', x: 270, y: 285, w: 90, color: '#00c853' }),
       ]),
+  },
+  {
+    id: 'dayplanner',
+    name: 'Day planner (changes by time)',
+    build: () => {
+      const MORNING = { from: 5 * 60, until: 10 * 60 }
+      const DAY = { from: 10 * 60, until: 18 * 60 }
+      const EVENING = { from: 18 * 60, until: 5 * 60 }
+      return design('Day Planner', [
+        // Morning: how did I sleep, how charged am I?
+        arc({ dataId: 'bodyBattery', r: 185, width: 10, color: '#00c853', window: MORNING }),
+        t({ text: 'SLEEP', y: 255, font: 'XTINY', color: '#777777', window: MORNING }),
+        t({ dataId: 'sleepScore', y: 290, font: 'MEDIUM', color: '#7c4dff', window: MORNING }),
+        t({ text: 'GOOD MORNING', y: 95, font: 'TINY', color: '#ffb74d', window: MORNING }),
+        // Day: am I moving, what's the weather?
+        arc({ dataId: 'steps', r: 185, width: 10, color: '#3aa0ff', window: DAY }),
+        t({ dataId: 'steps', y: 290, font: 'MEDIUM', color: '#3aa0ff', showUnit: false, window: DAY }),
+        t({ text: 'STEPS', y: 255, font: 'XTINY', color: '#777777', window: DAY }),
+        t({ dataId: 'temp', y: 95, font: 'SMALL', color: '#ffffff', window: DAY }),
+        // Evening/night: wind down
+        arc({ dataId: 'stress', r: 185, width: 10, color: '#ff9100', window: EVENING }),
+        t({ text: 'RESTING HR', y: 255, font: 'XTINY', color: '#777777', window: EVENING }),
+        t({ dataId: 'restingHr', y: 290, font: 'MEDIUM', color: '#ff3b30', window: EVENING }),
+        t({ dataId: 'forecast1', y: 95, font: 'TINY', color: '#aaaaaa', text: 'TMRW ', window: EVENING }),
+        // Always
+        t({ dataId: 'time', y: 175, font: 'NUMBER_HOT', aod: true }),
+        t({ dataId: 'dateShort', y: 225, font: 'TINY', color: '#aaaaaa' }),
+      ])
+    },
   },
   {
     id: 'minimal',

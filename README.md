@@ -14,6 +14,7 @@ npm run dev        # open the URL it prints
 
 - Pick a starting **Layout** (or Blank), then drag any of the 78 data fields or shapes onto the face. You can also double-click to add one in the centre.
 - Drag to move, use the arrow keys to nudge, and press ⌘Z to undo. Data with a ◔ badge can also be shown as a **ring** or **bar**.
+- **Change the face through the day.** Under **When to show**, give any element a time window (Morning, Day, Evening, Night or custom times). Elements can share a spot and take turns, like sleep score in the morning, steps at midday and resting heart rate at night. Use the time slider under the watch to preview each part of the day. The **Day planner** layout shows this off.
 - Tick **Show in always-on** for anything that should stay visible when your wrist is down. The builder shows how much of the screen is lit and warns above 10%.
 - **Save to project** writes `source/RunFaceView.mc`, `design.json` and the permissions in `manifest.xml`.
 - **Build & run in simulator** also compiles the face and opens it in the Connect IQ simulator.
