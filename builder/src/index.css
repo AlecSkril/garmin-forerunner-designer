@@ -1,0 +1,17 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;600&family=Roboto+Condensed:wght@500&display=swap');
+:root {
+  --bg: #111317; --panel: #191c22; --panel2: #20242b; --line: #2c313a; --text: #e8eaed; --muted: #8a919c;
+  --accent: #ff7a00; --blue: #3aa0ff; --bad: #ff5a4f; --good: #4cd07d;
+  color-scheme: dark;
+  font-family: Inter, system-ui, -apple-system, sans-serif; font-size: 13px; color: var(--text); background: var(--bg);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, select, input { font: inherit; color: inherit; }
+button, select { background: var(--panel2); border: 1px solid var(--line); border-radius: 6px; padding: 5px 9px; cursor: pointer; }
+button:hover:not(:disabled) { border-color: #4a515d; }
+button:disabled { opacity: .4; cursor: default; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #000; font-weight: 600; }
+button.danger { color: var(--bad); }
+input[type=text], input:not([type]), input[type=number] { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 4px 7px; }
+input[type=color] { width: 34px; height: 24px; padding: 0; border: 1px solid var(--line); border-radius: 4px; background: none; }

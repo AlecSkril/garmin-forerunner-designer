@@ -1,0 +1,77 @@
+{
+  "name": "RunFace",
+  "background": "#000000",
+  "aodColor": "#808080",
+  "elements": [
+    {
+      "id": "emx3i3flr0",
+      "aod": false,
+      "type": "arc",
+      "x": 195,
+      "y": 195,
+      "r": 189,
+      "width": 8,
+      "start": 0,
+      "sweep": 360,
+      "dataId": "battery",
+      "color": "#ff7a00",
+      "bg": "#333333"
+    },
+    {
+      "id": "emx3i3flr1",
+      "aod": false,
+      "type": "text",
+      "x": 195,
+      "y": 86,
+      "dataId": "dateShort",
+      "text": "",
+      "suffix": "",
+      "showUnit": true,
+      "font": "SMALL",
+      "color": "#bbbbbb",
+      "justify": "center"
+    },
+    {
+      "id": "emx3i3flr2",
+      "aod": true,
+      "type": "text",
+      "x": 195,
+      "y": 195,
+      "dataId": "time",
+      "text": "",
+      "suffix": "",
+      "showUnit": true,
+      "font": "NUMBER_THAI_HOT",
+      "color": "#ffffff",
+      "justify": "center"
+    },
+    {
+      "id": "emx3i3flr3",
+      "aod": false,
+      "type": "text",
+      "x": 125,
+      "y": 285,
+      "dataId": "heartRate",
+      "text": "",
+      "suffix": "",
+      "showUnit": true,
+      "font": "SMALL",
+      "color": "#ff3b30",
+      "justify": "center"
+    },
+    {
+      "id": "emx3i3flr4",
+      "aod": false,
+      "type": "text",
+      "x": 265,
+      "y": 285,
+      "dataId": "steps",
+      "text": "",
+      "suffix": "",
+      "showUnit": false,
+      "font": "SMALL",
+      "color": "#3aa0ff",
+      "justify": "center"
+    }
+  ]
+}
