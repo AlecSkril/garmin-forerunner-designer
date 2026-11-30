@@ -21,6 +21,7 @@ import {
   Redo2,
   Save,
   Search,
+  Sparkles,
   Square,
   Sun,
   Sunrise,
@@ -64,6 +65,8 @@ import { cn } from '@/lib/utils'
 import { CATEGORIES, DATA_BANK, DATA_BY_ID } from './dataBank'
 import { generateView, requiredPermissions } from './codegen'
 import { Face } from './Face'
+import { BlockList, InspirationDialog } from './Inspiration'
+import type { Block, GalleryFace } from './gallery'
 import { ColorSwatch, Inspector } from './Inspector'
 import { fmtMinute, inWindow, makeElement, PRESETS, SIZE, uid, WINDOW_PRESETS, type Design, type El, type ElType } from './model'
 
@@ -143,6 +146,7 @@ export default function App() {
   const [openCats, setOpenCats] = useState<string[]>(['Time', 'Health'])
   const [codeOpen, setCodeOpen] = useState(false)
   const [logOpen, setLogOpen] = useState(false)
+  const [inspireOpen, setInspireOpen] = useState(false)
   const [device, setDevice] = useState<'fr57042mm' | 'fr57047mm'>('fr57042mm')
   const [log, setLog] = useState('')
   const [busy, setBusy] = useState(false)
@@ -373,6 +377,19 @@ export default function App() {
     )
       warnings.push(`“${elLabel(el)}” uses a number font, which only has digits and “:”. Pick a text font or remove the unit/prefix.`)
 
+  const pickFace = (f: GalleryFace) => {
+    setDesign(f.build())
+    setSelectedId(null)
+    setInspireOpen(false)
+    toast(`Loaded “${f.name}”`, { action: { label: 'Undo', onClick: undo } })
+  }
+  const addBlock = (b: Block) => {
+    const els = b.build()
+    setDesign((d) => ({ ...d, elements: [...d.elements, ...els] }))
+    setSelectedId(els[els.length - 1]?.id ?? null)
+    toast(`Added “${b.name}”`, { action: { label: 'Undo', onClick: undo } })
+  }
+
   const activePart = WINDOW_PRESETS.find((p) => inWindow(p.window, minute))?.label ?? ''
 
   // ---------------------------------------------------------- render
@@ -414,6 +431,9 @@ export default function App() {
               ))}
             </SelectContent>
           </Select>
+          <Button variant="outline" size="sm" onClick={() => setInspireOpen(true)}>
+            <Sparkles /> Inspiration
+          </Button>
           <ButtonGroup>
             <IconTip
               tip={
@@ -507,6 +527,7 @@ export default function App() {
                 <TabsList className="w-full">
                   <TabsTrigger value="data">Data</TabsTrigger>
                   <TabsTrigger value="shapes">Shapes</TabsTrigger>
+                  <TabsTrigger value="blocks">Blocks</TabsTrigger>
                 </TabsList>
               </div>
               <TabsContent value="data" className="flex min-h-0 flex-1 flex-col">
@@ -573,6 +594,14 @@ export default function App() {
                     </div>
                   ))}
                 </div>
+              </TabsContent>
+              <TabsContent value="blocks" className="flex min-h-0 flex-1 flex-col">
+                <ScrollArea className="min-h-0 flex-1 [&_[data-slot=scroll-area-viewport]>div]:block!">
+                  <div className="px-3 pb-3">
+                    <p className="pb-2 text-xs text-muted-foreground">Ready-made groups. Click to add, then drag the pieces into place.</p>
+                    <BlockList onAdd={addBlock} />
+                  </div>
+                </ScrollArea>
               </TabsContent>
             </Tabs>
             <p className="flex items-center gap-1.5 border-t px-3 py-2 text-xs text-muted-foreground">
@@ -853,6 +882,16 @@ export default function App() {
             </ScrollArea>
           </DialogContent>
         </Dialog>
+
+        <InspirationDialog
+          open={inspireOpen}
+          onOpenChange={setInspireOpen}
+          onPickFace={pickFace}
+          onAddBlock={(b) => {
+            addBlock(b)
+            setInspireOpen(false)
+          }}
+        />
 
         <Toaster theme="dark" position="bottom-right" richColors />
       </div>

@@ -12,13 +12,15 @@ npm install
 npm run dev        # open the URL it prints
 ```
 
-- Pick a starting **Layout** (or Blank), then drag any of the 78 data fields or shapes onto the face. You can also double-click to add one in the centre.
+- **Inspiration** (top bar) opens a gallery of 15 ready-made faces in six styles: Sleek, Data, Sport, Health, Analog and Outdoor. They're modelled on popular Forerunner 570 face styles, like big-digit minimal, data grids, activity rings, race predictors, Body Battery, chronographs and retro LCD. Pick one and edit it like any other design.
+- The **Blocks** tab (left panel, and in Inspiration) holds ready-made groups, such as activity rings, a weather row, race predictions or an analog dial. Click one to add it to the current face.
+- Or pick a starting **Layout** (or Blank), then drag any of the 78 data fields or shapes onto the face. You can also double-click to add one in the centre.
 - Drag to move, use the arrow keys to nudge, and press ⌘Z to undo. Data with a ◔ badge can also be shown as a **ring** or **bar**.
 - **Change the face through the day.** Under **When to show**, give any element a time window (Morning, Day, Evening, Night or custom times). Elements can share a spot and take turns, like sleep score in the morning, steps at midday and resting heart rate at night. Use the time slider under the watch to preview each part of the day. The **Day planner** layout shows this off.
 - Tick **Show in always-on** for anything that should stay visible when your wrist is down. The builder shows how much of the screen is lit and warns above 10%.
 - **Save to project** writes `source/RunFaceView.mc`, `design.json` and the permissions in `manifest.xml`.
 - **Build & run in simulator** also compiles the face and opens it in the Connect IQ simulator.
-- `npm run check` compiles every layout, plus a design that uses every data field, to catch code-generation bugs.
+- `npm run check` compiles every layout, gallery face and block, plus a design that uses every data field, to catch code-generation bugs.
 
 The data bank lives in `builder/src/dataBank.ts`. Its fields and units were checked against the Connect IQ 9.3 SDK docs. Some fields (Body Battery, stress, race predictor, sunrise and more) come from Garmin's "complications" API, which needs the `ComplicationSubscriber` permission. The builder adds it automatically.
 

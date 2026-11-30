@@ -9,6 +9,8 @@ import { join, resolve } from 'node:path'
 import { DATA_BANK } from '../src/dataBank'
 import { generateView, requiredPermissions } from '../src/codegen'
 import { makeElement, PRESETS, type Design, type El } from '../src/model'
+import { BLOCKS, GALLERY } from '../src/gallery'
+import { DATA_BY_ID } from '../src/dataBank'
 
 const PROJECT = resolve(import.meta.dirname, '../..')
 const sdk = readFileSync(join(homedir(), 'Library/Application Support/Garmin/ConnectIQ/current-sdk.cfg'), 'utf8').trim()
@@ -28,7 +30,11 @@ const everything: Design = {
   ],
 }
 
-const designs = [...PRESETS.map((p) => p.build()), everything]
+const allBlocks: Design = { name: 'All blocks', background: '#000000', aodColor: '#808080', elements: BLOCKS.flatMap((b) => b.build()) }
+const designs = [...PRESETS.map((p) => p.build()), ...GALLERY.map((g) => g.build()), allBlocks, everything]
+for (const d of designs)
+  for (const el of d.elements)
+    if ('dataId' in el && el.dataId && !DATA_BY_ID[el.dataId]) throw new Error(`${d.name}: unknown data field ${el.dataId}`)
 const devices = process.argv.slice(2).length ? process.argv.slice(2) : ['fr57042mm', 'fr57047mm']
 let failed = 0
 
@@ -53,11 +59,11 @@ for (const design of designs) {
         stdio: 'pipe',
       })
       const warns = out.split('\n').filter((l) => l.includes('WARNING')).length
-      console.log(`✅ ${design.name.padEnd(12)} ${device}  (${warns} warnings)`)
+      console.log(`✅ ${design.name.padEnd(16)} ${device}  (${warns} warnings)`)
     } catch (e) {
       failed++
       const err = e as { stdout?: string; stderr?: string }
-      console.log(`❌ ${design.name.padEnd(12)} ${device}  ${dir}\n${err.stdout ?? ''}${err.stderr ?? ''}`)
+      console.log(`❌ ${design.name.padEnd(16)} ${device}  ${dir}\n${err.stdout ?? ''}${err.stderr ?? ''}`)
     }
   }
 }

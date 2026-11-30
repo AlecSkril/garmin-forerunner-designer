@@ -172,9 +172,9 @@ export function makeElement(type: ElType, x = C, y = C, dataId: string | null = 
 
 // ------------------------------------------------------------------ presets
 
-const t = (o: Partial<TextEl>): TextEl => ({ ...(makeElement('text', C, C, o.dataId ?? null) as TextEl), ...o })
-const arc = (o: Partial<ArcEl>): ArcEl => ({ ...(makeElement('arc') as ArcEl), ...o })
-const bar = (o: Partial<BarEl>): BarEl => ({ ...(makeElement('bar') as BarEl), ...o })
+export const t = (o: Partial<TextEl>): TextEl => ({ ...(makeElement('text', C, C, o.dataId ?? null) as TextEl), ...o })
+export const arc = (o: Partial<ArcEl>): ArcEl => ({ ...(makeElement('arc') as ArcEl), ...o })
+export const bar = (o: Partial<BarEl>): BarEl => ({ ...(makeElement('bar') as BarEl), ...o })
 
 export interface Preset {
   id: string
@@ -182,7 +182,11 @@ export interface Preset {
   build: () => Design
 }
 
-const design = (name: string, elements: El[]): Design => ({ name, background: '#000000', aodColor: '#808080', elements })
+export const design = (name: string, elements: El[], background = '#000000'): Design => ({ name, background, aodColor: '#808080', elements })
+export const shape = (type: 'circle' | 'rect', o: Partial<ShapeEl>): ShapeEl => ({ ...(makeElement(type) as ShapeEl), ...o })
+export const line = (o: Partial<LineEl>): LineEl => ({ ...(makeElement('line') as LineEl), ...o })
+export const ticks = (o: Partial<TicksEl> = {}): TicksEl => ({ ...(makeElement('ticks') as TicksEl), ...o })
+export const hands = (o: Partial<HandsEl> = {}): HandsEl => ({ ...(makeElement('hands') as HandsEl), ...o })
 
 export const PRESETS: Preset[] = [
   { id: 'blank', name: 'Blank (custom)', build: () => design('My Face', []) },
